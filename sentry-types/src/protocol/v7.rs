@@ -1616,10 +1616,18 @@ mod event {
         Cow::Borrowed(DEFAULT_FINGERPRINT)
     }
 
-    pub fn is_default_fingerprint(fp: &[Cow<'_, str>]) -> bool {
-        fp.len() == 1 && ((fp)[0] == "{{ default }}" || (fp)[0] == "{{default}}")
+    /// Returns true if the fingerprint's definition is equivalent to the default one.
+    pub fn is_default_fingerprint(fingerprint: &[Cow<'_, str>]) -> bool {
+        fingerprint.len() == 1
+            && fingerprint[0]
+                .trim()
+                .strip_prefix("{{")
+                .and_then(|rest| rest.strip_suffix("}}"))
+                .is_some_and(|rest| rest.trim() == "default")
     }
 }
+
+pub use event::is_default_fingerprint;
 
 /// Represents a full event for Sentry.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

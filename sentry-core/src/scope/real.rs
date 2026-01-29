@@ -305,9 +305,7 @@ impl Scope {
             }
         }
 
-        if event.fingerprint.len() == 1
-            && (event.fingerprint[0] == "{{ default }}" || event.fingerprint[0] == "{{default}}")
-        {
+        if sentry_types::protocol::v7::is_default_fingerprint(&event.fingerprint) {
             if let Some(fp) = self.fingerprint.as_deref() {
                 event.fingerprint = Cow::Owned(fp.to_owned());
             }
